@@ -24,7 +24,7 @@ jobs:                                  # from pytest.yml
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/sunparkenv/networkx-hello-world  # from github.com/docker/metadata-action. "images" input, ghcr.io/name/bar)
-          tags:
+          tags: |
             type=ref,event=branch
             type=semver,pattern={{version}}
 

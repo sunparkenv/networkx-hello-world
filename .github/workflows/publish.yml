@@ -1,0 +1,34 @@
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:                                  # from pytest.yml
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7      # checks out the code. from pytest.yml
+
+      - uses: docker/login-action@v4
+        with:                          # from github.com/docker/login-action
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta                       # from github.com/docker/metadata-action. lets the build step read this step's output
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/sunparkenv/networkx-hello-world  # from github.com/docker/metadata-action. "images" input, ghcr.io/name/bar)
+          tags:
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+
+      - uses: docker/build-push-action@v7
+        with:
+          push: true                   # from github.com/docker/build-push-action (push defaults to false)
+          tags: ${{ steps.meta.outputs.tags }}  # pass its tags output. from github.com/docker/metadata-action
